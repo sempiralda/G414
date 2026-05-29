@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GalaControl Pro - Gestión de Masajes</title>
+
+<meta name="theme-color" content="#1b4332">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GalaControl Pro">
+<link rel="manifest" href="manifest.json">
+
+    <style>
+        :root {
+            --primary: #14532d;
+            --primary-light: #166534;
+            --accent: #d97706;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --danger: #dc2626;
+            --border: #cbd5e1;
+            --shadow: rgba(15, 23, 42, 0.12);
+        }
+
+        body.dark-mode {
+            --primary: #22c55e;
+            --primary-light: #16a34a;
+            --accent: #facc15;
+            --bg: #020617;
+            --card-bg: #111827;
+            --text: #f8fafc;
+            --danger: #fb7185;
+            --border: #334155;
+            --shadow: rgba(0,0,0,0.55);
+        }
+
+        body.dark-mode {
+            --primary: #40916c;
+            --primary-light: #52b788;
+            --accent: #ffd166;
+            --bg: #020617;
+            --card-bg: #0f172a;
+            --text: #f8fafc;
+            --danger: #ff6b6b;
+            --border: #334155;
+            --shadow: rgba(0,0,0,0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* Cabecera Principal */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 25px 15px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(27, 67, 50, 0.2);
+        }
+
+        .logo-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        .logo-title span { color: var(--accent); }
+
+        .nav-calendar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        h2#month-title { margin: 0; font-size: 1.5rem; min-width: 220px; font-weight: 600; text-transform: capitalize; }
+
+        .btn-nav {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-nav:hover { background-color: var(--accent); border-color: var(--accent); }
+
+        /* Panel de Resumen Mensual */
+        .summary-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .summary-item { 
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+        .summary-item.highlight { border-left-color: var(--accent); }
+        .summary-item h3 { margin: 0; color: #718096; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .summary-item p { margin: 8px 0 0 0; font-size: 1.6rem; font-weight: bold; color: var(--primary); }
+        .summary-item.highlight p { color: var(--accent); }
+
+        /* Acordeones */
+        details {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+        summary {
+            padding: 15px;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+            background-color: #fff;
+            user-select: none;
+        }
+        summary:hover { background-color: #fafafa; }
+        
+        .manager-content { padding: 0 15px 15px 15px; }
+
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .services-table th, .services-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+        .services-table th { color: #4a5568; font-size: 0.9rem; background-color: #f7fafc; }
+        .services-table input {
+            width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box;
+        }
+        
+        .commission-input-zone {
+            margin: 15px 0 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        .commission-input-zone input {
+            width: 70px; padding: 6px; text-align: center; border: 1px solid #cbd5e0; border-radius: 6px;
+        }
+
+        .btn-add-master {
+            background-color: var(--primary); color: white; border: none;
+            padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%;
+        }
+        .btn-add-master:hover { background-color: var(--primary-light); }
+
+        .backup-zone {
+            display: flex; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border); flex-wrap: wrap;
+        }
+        .btn-backup {
+            background-color: #edf2f7; color: #4a5568; border: 1px solid #cbd5e0;
+            padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+        }
+        .btn-backup:hover { background-color: #e2e8f0; }
+        .btn-excel { background-color: #2a9d8f; color: white; border-color: #20786e; }
+        .btn-excel:hover { background-color: #20786e; }
+
+        /* CALENDARIO ESCRITORIO */
+        .calendar-container {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(150px, 1fr));
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 8px 8px 0 0;
+            padding: 10px 0;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(150px, 1fr));
+            gap: 2px;
+            background-color: #e2e8f0;
+            border: 2px solid #e2e8f0;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .day-card {
+            background: var(--card-bg);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+            box-sizing: border-box;
+        }
+        .day-card.empty-day {
+            background-color: #f7fafc;
+        }
+        .day-number { 
+            font-weight: bold; font-size: 1.1rem; margin-bottom: 10px; color: var(--primary); 
+            border-bottom: 2px solid var(--bg); padding-bottom: 3px;
+            display: flex;
+            align-items: center;
+        }
+
+        .txt-dia-semana {
+            display: none;
+            text-transform: capitalize;
+            font-weight: 600;
+            color: #718096;
+            font-size: 0.95rem;
+            margin-right: 6px;
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Filas de servicios */
+        .services-list { flex-grow: 1; }
+        .service-row { 
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 8px;
+            padding: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .row-inputs { display: flex; gap: 4px; flex-direction: column; }
+        .service-select {
+            width: 100%; padding: 6px; border: 1px solid #cbd5e0; border-radius: 4px;
+            outline: none; font-size: 0.85rem; background-color: #fff; color: var(--text);
+        }
+        .service-note {
+            width: 100%; padding: 6px; border: 1px solid #e2e8f0; border-radius: 4px;
+            font-size: 0.8rem; box-sizing: border-box; display: block; color: var(--text);
+        }
+        .row-meta {
+            display: flex; justify-content: space-between; align-items: center; margin-top: 2px; padding: 0 4px;
+        }
+        .service-price-display { font-size: 0.85rem; font-weight: 700; color: #4a5568; }
+        
+        .btn-delete { background: none; border: none; color: #a0aec0; font-size: 1.3rem; cursor: pointer; padding: 4px; display: flex; align-items: center; }
+        .btn-delete:hover { color: var(--danger); }
+
+        .btn-add {
+            background-color: #f0f4f1; color: var(--primary); border: 1px dashed var(--primary); 
+            padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+            margin-bottom: 8px; text-align: center; width: 100%; box-sizing: border-box;
+        }
+        .btn-add:hover { background-color: #e2ebe4; }
+
+        .day-totals { border-top: 1px solid #edf2f7; padding-top: 6px; font-size: 0.8rem; }
+        .total-line { display: flex; justify-content: space-between; margin-bottom: 2px; color: #718096; }
+        .total-line.gain {
+            color: var(--primary); font-weight: bold; background-color: #eaf4f4; padding: 4px 6px; border-radius: 4px; margin-top: 2px;
+        }
+
+        /* CONFIGURACIÓN MÓVIL */
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            header { padding: 15px 10px; margin-bottom: 15px; border-radius: 12px; }
+            .logo-title { font-size: 1.8rem; }
+            .nav-calendar { gap: 10px; margin-top: 10px; }
+            h2#month-title { font-size: 1.2rem; min-width: auto; }
+            .btn-nav { padding: 6px 14px; font-size: 1rem; }
+
+            .summary-box {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                margin-bottom: 15px;
+            }
+            .summary-item { padding: 12px 6px; border-radius: 10px; }
+            .summary-item h3 { font-size: 0.75rem; }
+            .summary-item p { font-size: 1.25rem; margin-top: 4px; }
+            #favorito-servicio { font-size: 0.9rem !important; margin-top: 4px !important; }
+
+            .calendar-weekdays { display: none; }
+            .calendar-grid {
+                grid-template-columns: 1fr;
+                background-color: transparent;
+                border: none;
+                gap: 12px;
+            }
+            .day-card.empty-day { display: none; }
+            
+            .day-card {
+                min-height: auto;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 14px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            }
+            .txt-dia-semana { display: inline-block; }
+            .day-number { font-size: 1.2rem; padding-bottom: 6px; margin-bottom: 12px; }
+
+            /* Evitar zoom automático en smartphones */
+            .service-select, .service-note, .services-table input, .commission-input-zone input {
+                font-size: 16px !important; 
+                padding: 10px !important;
+            }
+
+            .btn-add { padding: 12px; font-size: 0.9rem; margin-top: 4px; }
+            .service-row { gap: 6px; padding: 8px; background: #f1f5f9; }
+            .btn-delete { font-size: 1.5rem; padding: 6px 10px; }
+
+            .backup-zone { flex-direction: column; gap: 8px; }
+            .btn-backup { width: 100%; padding: 12px; text-align: center; font-size: 0.9rem; }
+            .commission-input-zone { flex-wrap: wrap; font-size: 0.9rem; }
+
+            .manager-content { overflow-x: auto; }
+            .services-table { min-width: 450px; }
+        }
+    
+* {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.day-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+}
+
+
+
+
+.theme-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.18);
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+}
+
+header {
+    position: relative;
+}
+
+#busqueda {
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 4px 10px var(--shadow);
+}
+
+.day-card,
+.summary-item,
+details {
+    box-shadow: 0 6px 16px var(--shadow);
+}
+
+.service-row {
+    background: color-mix(in srgb, var(--card-bg) 88%, white);
+}
+
+@media (max-width: 768px) {
+    .theme-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 8px 12px;
+    }
+}
+
+
+body {
+    background: var(--bg) !important;
+    color: var(--text) !important;
+}
+
+.card,
+.day-card,
+.summary-item,
+details,
+.modal-content,
+.table-container {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 10px 24px var(--shadow) !important;
+}
+
+input,
+select,
+textarea {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+}
+
+button {
+    font-weight: 600;
+}
+
+.theme-toggle {
+    background: rgba(15,23,42,0.85) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+body.dark-mode .theme-toggle {
+    background: rgba(255,255,255,0.12) !important;
+}
+
+header,
+.navbar,
+.topbar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light)) !important;
+    color: white !important;
+}
+
+table tr:nth-child(even) {
+    background: rgba(148,163,184,0.08);
+}
+
+body.dark-mode table tr:nth-child(even) {
+    background: rgba(255,255,255,0.04);
+}
+
+a {
+    color: var(--primary-light);
+}
+
+body.dark-mode a {
+    color: #4ade80;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Oscuro</button>
+        <h1 class="logo-title">Gala<span>Control</span> Pro</h1>
+        <div class="nav-calendar">
+            <button class="btn-nav" onclick="cambiarMes(-1)">←</button>
+            <h2 id="month-title">Mes Año</h2>
+            <button class="btn-nav" onclick="cambiarMes(1)">→</button>
+        </div>
+    </header>
+
+<button id="installBtn" style="display:none; margin:15px auto;" class="btn-nav">
+📲 Instalar Aplicación
+</button>
+
+
+    <details>
+        <summary>⚙️ Ajustes del Menú y Configuración Avanzada</summary>
+        <div class="manager-content">
+            <div class="commission-input-zone">
+                <label for="comision-porcentaje">Porcentaje de Ganancia Personal:</label>
+                <input type="number" id="comision-porcentaje" value="45" min="0" max="100" onchange="cambiarPorcentajeComision(this.value)"> %
+            </div>
+
+            <table class="services-table">
+                <thead>
+                    <tr>
+                        <th>Nombre del Masaje</th>
+                        <th style="width: 100px;">Precio (€)</th>
+                        <th style="width: 70px;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="services-table-body"></tbody>
+                <tfoot>
+                    <tr>
+                        <td><input type="text" id="new-service-name" placeholder="Ej: Sensitivo"></td>
+                        <td><input type="number" id="new-service-price" placeholder="60" min="0" step="any"></td>
+                        <td><button class="btn-add-master" onclick="agregarServicioMaster()">＋</button></td>
+                    </tr>
+                </tfoot>
+            </table>
+            
+            <div class="backup-zone">
+                <button class="btn-backup btn-excel" onclick="exportarMesAExcel()">📊 Exportar Mes a Excel (CSV)</button>
+                <button class="btn-backup" onclick="exportarCopiaSeguridad()">📥 Exportar Copia Global</button>
+                <button class="btn-backup" onclick="document.getElementById('input-file-backup').click()">📤 Importar Copia Global</button>
+
+<button class="btn-backup" onclick="actualizarRegistros()">🔄 Actualizar Registros</button>
+
+                <input type="file" id="input-file-backup" style="display:none" accept=".json" onchange="importarCopiaSeguridad(this)">
+            </div>
+        </div>
+    </details>
+
+    <div class="summary-box">
+        <div class="summary-item">
+            <h3>Total Facturado</h3>
+            <p id="total-recaudado">0.00 €</p>
+        </div>
+        <div class="summary-item highlight">
+            <h3>Ganancia (<span id="txt-porcentaje">45</span>%)</h3>
+            <p id="total-ganancia">0.00 €</p>
+        </div>
+        <div class="summary-item">
+            <h3>Masajes Dados</h3>
+            <p id="total-servicios">0</p>
+        </div>
+        <div class="summary-item">
+            <h3>Masaje Favorito</h3>
+            <p id="favorito-servicio" style="font-size:1.1rem; margin-top:12px;">Ninguno</p>
+        </div>
+    </div>
+
+    
+<input
+type="text"
+id="busqueda"
+placeholder="Buscar cliente o nota..."
+style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid #ccc; box-sizing:border-box;"
+>
+
+<div class="calendar-container">
+        <div class="calendar-weekdays">
+            <div>Lunes</div><div>Martes</div><div>Miércoles</div><div>Jueves</div><div>Viernes</div><div>Sábado</div><div>Domingo</div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+    <details>
+        <summary>📊 Balance y Evolución Anual</summary>
+        <div class="manager-content">
+            <div style="overflow-x: auto;">
+                <table class="services-table" style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th>Total Facturado</th>
+                            <th>Ganancia Neta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="annual-balance-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+</div>
+
+<script>
+    let fechaActual = new Date();
+    let anoActual = fechaActual.getFullYear();
+    let mesActual = fechaActual.getMonth();
+
+    const nombresMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+    let listaServicios = [];
+    try {
+        listaServicios = JSON.parse(localStorage.getItem('masajes-lista-servicios')) || [
+            { id: "serv-1", nombre: "Sensitivo", precio: 50 },
+            { id: "serv-2", nombre: "Mutuo", precio: 60 }
+        ];
+    } catch(e) {
+        listaServicios = [
+            { id: "serv-1", nombre: "Sensitivo", precio: 50 },
+            { id: "serv-2", nombre: "Mutuo", precio: 60 }
+        ];
+    }
+
+    let comisionPorcentaje = parseFloat(localStorage.getItem('masajes-porcentaje-comision')) || 45;
+    document.getElementById('comision-porcentaje').value = comisionPorcentaje;
+    document.getElementById('txt-porcentaje').innerText = comisionPorcentaje;
+
+    function renderizarTablaServicios() {
+        const tbody = document.getElementById('services-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        listaServicios.forEach((servicio, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" value="${servicio.nombre}" onchange="modificarServicioMaster(${index}, 'nombre', this.value)"></td>
+                <td><input type="number" value="${servicio.precio}" min="0" step="any" onchange="modificarServicioMaster(${index}, 'precio', this.value)"></td>
+                <td><button class="btn-delete" onclick="eliminarServicioMaster(${index})" style="color:var(--danger); justify-content:center;">×</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function agregarServicioMaster() {
+        const nomInput = document.getElementById('new-service-name');
+        const preInput = document.getElementById('new-service-price');
+        if (!nomInput || !preInput) return;
+        
+        const nombre = nomInput.value.trim();
+        const precio = parseFloat(preInput.value) || 0;
+
+        if (!nombre) return;
+
+        listaServicios.push({
+            id: 'serv-' + Date.now() + Math.random().toString(36).substr(2, 4),
+            nombre,
+            precio
+        });
+        guardarServiciosYActualizar();
+        nomInput.value = ''; preInput.value = '';
+    }
+
+    function modificarServicioMaster(index, campo, valor) {
+        if (!listaServicios[index]) return;
+        listaServicios[index][campo] = campo === 'precio' ? (parseFloat(valor) || 0) : valor.trim();
+        guardarServiciosYActualizar();
+        // Forzar repintado completo del calendario para refrescar textos y precios instantáneamente
+        generarCalendario(anoActual, mesActual);
+    }
+
+    function eliminarServicioMaster(index) {
+        if(confirm("¿Eliminar servicio de la lista maestra?")) {
+            listaServicios.splice(index, 1);
+            guardarServiciosYActualizar();
+            generarCalendario(anoActual, mesActual);
+        }
+    }
+
+    function cambiarPorcentajeComision(valor) {
+        comisionPorcentaje = parseFloat(valor) || 0;
+        localStorage.setItem('masajes-porcentaje-comision', comisionPorcentaje);
+        document.getElementById('txt-porcentaje').innerText = comisionPorcentaje;
+        actualizarTodoElMes();
+    }
+
+    function guardarServiciosYActualizar() {
+        localStorage.setItem('masajes-lista-servicios', JSON.stringify(listaServicios));
+        renderizarTablaServicios();
+        actualizarTodoElMes();
+    }
+
+    function actualizarTodoElMes() {
+        document.querySelectorAll('.day-card:not(.empty-day)').forEach(tarjeta => actualizarDia(tarjeta, false));
+        renderizarBalanceAnual();
+    }
+
+    function obtenerServicioPorId(id) {
+        return listaServicios.find(s => s.id === id) || null;
+    }
+
+    function generarCalendario(ano, mes) {
+        const titleElem = document.getElementById('month-title');
+        const grid = document.getElementById('calendar-grid');
+        if (!grid || !titleElem) return;
+
+        titleElem.innerText = `${nombresMeses[mes]} ${ano}`;
+        grid.innerHTML = ''; 
+
+        let primerDiaSemana = new Date(ano, mes, 1).getDay();
+        let celdasVaciasInicio = primerDiaSemana === 0 ? 6 : primerDiaSemana - 1; 
+        const diasEnElMes = new Date(ano, mes + 1, 0).getDate();
+
+        for (let i = 0; i < celdasVaciasInicio; i++) {
+            const emptyCard = document.createElement('div');
+            emptyCard.className = 'day-card empty-day';
+            grid.appendChild(emptyCard);
+        }
+
+        for (let dia = 1; dia <= diasEnElMes; dia++) {
+            const storageKey = `masajes-v3-${ano}-${mes}-${dia}`;
+            let datosGuardados = [];
+            
+            try {
+                datosGuardados = JSON.parse(localStorage.getItem(storageKey)) || [];
+            } catch(e) {
+                datosGuardados = [];
+            }
+            
+            datosGuardados = datosGuardados.map(item => {
+                if (typeof item === 'string') return { id: item, nota: '' };
+                return item;
+            });
+
+            const fechaDia = new Date(ano, mes, dia);
+            const diaSemanaTexto = fechaDia.toLocaleDateString('es-ES', { weekday: 'short' });
+
+            const card = document.createElement('div');
+            card.className = 'day-card';
+            card.setAttribute('data-key', storageKey);
+            card.setAttribute('data-dia', dia);
+            
+            card.innerHTML = `
+                <div class="day-number">
+                    <span class="txt-dia-semana">${diaSemanaTexto}.</span>
+                    <span>${dia}</span>
+                </div>
+                <div class="services-list"></div>
+                <button class="btn-add" onclick="agregarFilaServicio(this)">+ Añadir Masaje</button>
+                <div class="day-totals">
+                    <div class="total-line"><span>Total:</span><span><span class="day-total-val">0</span> €</span></div>
+                    <div class="total-line gain"><span>Ganas:</span><span><span class="day-gain-val">0</span> €</span></div>
+                </div>
+            `;
+            grid.appendChild(card);
+
+const hoy = new Date();
+
+            if (
+                dia === hoy.getDate() &&
+                mes === hoy.getMonth() &&
+                ano === hoy.getFullYear()
+            ) {
+                card.style.border = '2px solid #b79455';
+                card.style.background = '#fffdf7';
+            }
+
+
+            const lista = card.querySelector('.services-list');
+            datosGuardados.forEach(item => inyectarFilaHTML(lista, item.id, item.nota));
+            actualizarDia(card, false);
+        }
+        
+if (navigator.vibrate) {
+    navigator.vibrate(50);
+}
+calcularTotalesMensuales();
+
+        renderizarBalanceAnual();
+    }
+
+    function inyectarFilaHTML(contenedor, idSeleccionado = '', notaGuardada = '') {
+        if (!contenedor) return;
+        const div = document.createElement('div');
+        div.className = 'service-row';
+        
+        let selectHTML = `<select class="service-select" onchange="actualizarDia(this.closest('.day-card'), true)">`;
+        selectHTML += `<option value="">-- Elige Masaje --</option>`;
+        listaServicios.forEach(s => {
+            selectHTML += `<option value="${s.id}" ${s.id === idSeleccionado ? 'selected' : ''}>${s.nombre}</option>`;
+        });
+        if (idSeleccionado && !obtenerServicioPorId(idSeleccionado)) {
+            selectHTML += `<option value="${idSeleccionado}" selected disabled>Descatalogado</option>`;
+        }
+        selectHTML += `</select>`;
+
+        div.innerHTML = `
+            <div class="row-inputs">
+                ${selectHTML}
+                <input type="text" class="service-note" placeholder="Hora, cliente..." value="${notaGuardada}" onchange="actualizarDia(this.closest('.day-card'), true)">
+            </div>
+            <div class="row-meta">
+                <span class="service-price-display">0.00 €</span>
+                <button class="btn-delete" onclick="eliminarFilaServicio(this)">×</button>
+            </div>
+        `;
+        contenedor.appendChild(div);
+        return div;
+    }
+
+    function agregarFilaServicio(btn) {
+        inyectarFilaHTML(btn.closest('.day-card').querySelector('.services-list'));
+    }
+
+    function eliminarFilaServicio(btn) {
+        const tarjeta = btn.closest('.day-card');
+        btn.closest('.service-row').remove();
+        actualizarDia(tarjeta, true);
+    }
+
+    function actualizarDia(tarjeta, debeGuardar) {
+        if (!tarjeta) return;
+        const storageKey = tarjeta.getAttribute('data-key');
+        const rows = tarjeta.querySelectorAll('.service-row');
+        const objetosAGuardar = [];
+        let totalDia = 0;
+
+        rows.forEach(row => {
+            const select = row.querySelector('.service-select');
+            const noteInput = row.querySelector('.service-note');
+            
+            if (select && select.value) {
+                objetosAGuardar.push({
+                    id: select.value,
+                    nota: noteInput ? noteInput.value.trim() : ''
+                });
+                const s = obtenerServicioPorId(select.value);
+                const p = s ? s.precio : 0;
+                totalDia += p;
+                row.querySelector('.service-price-display').innerText = `${p.toFixed(2)} €`;
+            } else if (row.querySelector('.service-price-display')) {
+                row.querySelector('.service-price-display').innerText = `0.00 €`;
+            }
+        });
+
+        if (debeGuardar) {
+            if (!objetosAGuardar.length) localStorage.removeItem(storageKey);
+            else localStorage.setItem(storageKey, JSON.stringify(objetosAGuardar));
+        }
+
+        tarjeta.querySelector('.day-total-val').innerText = totalDia.toFixed(2);
+        tarjeta.querySelector('.day-gain-val').innerText = (totalDia * (comisionPorcentaje / 100)).toFixed(2);
+        calcularTotalesMensuales();
+    }
+
+    function calcularTotalesMensuales() {
+        let recaudadoMes = 0;
+        let conteoServicios = 0;
+        let mapeoFrecuencia = {};
+
+        document.querySelectorAll('.service-select').forEach(select => {
+            if (select.value) {
+                conteoServicios++;
+                const s = obtenerServicioPorId(select.value);
+                if (s) mapeoFrecuencia[s.nombre] = (mapeoFrecuencia[s.nombre] || 0) + 1;
+            }
+        });
+
+        document.querySelectorAll('.day-card:not(.empty-day)').forEach(t => {
+            recaudadoMes += parseFloat(t.querySelector('.day-total-val').innerText) || 0;
+        });
+
+        let favorito = "Ninguno";
+        let maxRepeticiones = 0;
+        for (const [nombre, cant] of Object.entries(mapeoFrecuencia)) {
+            if (cant > maxRepeticiones) { maxRepeticiones = cant; favorito = `${nombre} (${cant})`; }
+        }
+
+        if(document.getElementById('total-recaudado')) document.getElementById('total-recaudado').innerText = `${recaudadoMes.toFixed(2)} €`;
+        if(document.getElementById('total-ganancia')) document.getElementById('total-ganancia').innerText = `${(recaudadoMes * (comisionPorcentaje / 100)).toFixed(2)} €`;
+        if(document.getElementById('total-servicios')) document.getElementById('total-servicios').innerText = conteoServicios;
+        if(document.getElementById('favorito-servicio')) document.getElementById('favorito-servicio').innerText = favorito;
+
+const media = conteoServicios > 0
+    ? (recaudadoMes / conteoServicios)
+    : 0;
+
+const mediaEl = document.getElementById('media-diaria');
+if(mediaEl) mediaEl.innerText = `${media.toFixed(2)} €`;
+
+    }
+
+    function cambiarMes(dir) {
+        mesActual += dir;
+        if (mesActual < 0) { mesActual = 11; anoActual--; }
+        else if (mesActual > 11) { mesActual = 0; anoActual++; }
+        generarCalendario(anoActual, mesActual);
+    }
+
+    function renderizarBalanceAnual() {
+        const tbody = document.getElementById('annual-balance-body');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+
+        for (let m = 0; m < 12; m++) {
+            let totalFacturadoMes = 0;
+            let diasEnMes = new Date(anoActual, m + 1, 0).getDate();
+
+            for (let d = 1; d <= diasEnMes; d++) {
+                const key = `masajes-v3-${anoActual}-${m}-${d}`;
+                let registros = [];
+                try {
+                    registros = JSON.parse(localStorage.getItem(key)) || [];
+                } catch(e) { registros = []; }
+                
+                registros.forEach(r => {
+                    const idS = typeof r === 'string' ? r : r.id;
+                    const serv = obtenerServicioPorId(idS);
+                    if (serv) totalFacturadoMes += serv.precio;
+                });
+            }
+
+            if (totalFacturadoMes > 0 || m === mesActual) {
+                const tr = document.createElement('tr');
+                if (m === mesActual) tr.style.backgroundColor = "#eaf4f4";
+                tr.innerHTML = `
+                    <td style="font-weight: ${m === mesActual ? 'bold' : 'normal'}">${nombresMeses[m]}</td>
+                    <td>${totalFacturadoMes.toFixed(2)} €</td>
+                    <td style="color: var(--primary-light); font-weight: bold;">${(totalFacturadoMes * (comisionPorcentaje / 100)).toFixed(2)} €</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+    }
+
+    function exportarMesAExcel() {
+        let csvContent = "\uFEFF"; 
+        csvContent += `Fecha;Servicio / Masaje;Precio Base (€);Ganancia Neta (${comisionPorcentaje}%);Notas / Detalles\n`;
+
+        const diasEnElMes = new Date(anoActual, mesActual + 1, 0).getDate();
+
+        for (let d = 1; d <= diasEnElMes; d++) {
+            const key = `masajes-v3-${anoActual}-${mesActual}-${d}`;
+            let registros = [];
+            try { registros = JSON.parse(localStorage.getItem(key)) || []; } catch(e) { registros = []; }
+            
+            registros.forEach(r => {
+                const idS = typeof r === 'string' ? r : r.id;
+                const notaS = typeof r === 'string' ? '' : r.nota;
+                const serv = obtenerServicioPorId(idS);
+                
+                if (serv) {
+                    const gananciaUnidad = serv.precio * (comisionPorcentaje / 100);
+                    const fechaStr = `${d}/${mesActual + 1}/${anoActual}`;
+                    csvContent += `${fechaStr};${serv.nombre};${serv.precio.toFixed(2)};${gananciaUnidad.toFixed(2)};"${notaS.replace(/"/g, '""')}"\n`;
+                }
+            });
+        }
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `GalaControl_Balance_${nombresMeses[mesActual]}_${anoActual}.csv`);
+        link.click();
+    }
+
+    function exportarCopiaSeguridad() {
+        const backup = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('masajes-')) backup[key] = localStorage.getItem(key);
+        }
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup));
+        const dlAnchorElem = document.createElement('a');
+        dlAnchorElem.setAttribute("href", dataStr);
+        dlAnchorElem.setAttribute("download", `GalaControl_CopiaGlobal_${anoActual}.json`);
+        dlAnchorElem.click();
+    }
+
+    function importarCopiaSeguridad(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const datos = JSON.parse(e.target.result);
+                if (confirm("Se reescribirán todos los datos guardados. ¿Continuar?")) {
+                    Object.keys(datos).forEach(k => localStorage.setItem(k, datos[k]));
+                    window.location.reload();
+                }
+            } catch (err) {
+                alert("Error al procesar el archivo.");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    window.cambiarMes = cambiarMes;
+    window.agregarFilaServicio = agregarFilaServicio;
+    window.eliminarFilaServicio = eliminarFilaServicio;
+    window.actualizarDia = actualizarDia;
+    window.agregarServicioMaster = agregarServicioMaster;
+    window.modificarServicioMaster = modificarServicioMaster;
+    window.eliminarServicioMaster = eliminarServicioMaster;
+    window.cambiarPorcentajeComision = cambiarPorcentajeComision;
+    window.exportarMesAExcel = exportarMesAExcel;
+    window.exportarCopiaSeguridad = exportarCopiaSeguridad;
+    window.importarCopiaSeguridad = importarCopiaSeguridad;
+
+function actualizarRegistros() {
+    try {
+        generarCalendario(anoActual, mesActual);
+        renderizarBalanceAnual();
+        calcularTotalesMensuales();
+
+        if (navigator.vibrate) {
+            navigator.vibrate(100);
+        }
+
+        alert("✅ Registros actualizados correctamente");
+    } catch(error) {
+        console.error(error);
+        alert("❌ Error al actualizar registros");
+    }
+}
+
+window.actualizarRegistros = actualizarRegistros;
+
+
+    try {
+        renderizarTablaServicios();
+        generarCalendario(anoActual, mesActual);
+    } catch(error) {
+        console.error("Error en inicialización:", error);
+    }
+
+    function aplicarTema(theme) {
+        const dark = theme === 'dark';
+        document.body.classList.toggle('dark-mode', dark);
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.innerHTML = dark ? '☀️ Claro' : '🌙 Oscuro';
+        localStorage.setItem('galacontrol-theme', theme);
+    }
+
+    function toggleTheme() {
+        const current = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+        aplicarTema(current === 'dark' ? 'light' : 'dark');
+    }
+
+    aplicarTema(localStorage.getItem('galacontrol-theme') || 'light');
+
+</script>
+
+
+<script>
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-block';
+});
+
+installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+
+    deferredPrompt.prompt();
+
+    await deferredPrompt.userChoice;
+
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+});
+
+const buscador = document.getElementById('busqueda');
+
+if (buscador) {
+    buscador.addEventListener('input', () => {
+        const texto = buscador.value.toLowerCase();
+
+        document.querySelectorAll('.service-note').forEach(note => {
+            const row = note.closest('.service-row');
+
+            if (note.value.toLowerCase().includes(texto)) {
+                row.style.display = 'flex';
+            } else {
+                row.style.display = texto ? 'none' : 'flex';
+            }
+        });
+    });
+}
+
+setInterval(() => {
+    localStorage.setItem('masajes-autosave', JSON.stringify({
+        fecha: new Date().toISOString()
+    }));
+}, 30000);
+
+window.addEventListener('beforeunload', (e) => {
+    e.preventDefault();
+    e.returnValue = '';
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+    });
+}
+
+    function aplicarTema(theme) {
+        const dark = theme === 'dark';
+        document.body.classList.toggle('dark-mode', dark);
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.innerHTML = dark ? '☀️ Claro' : '🌙 Oscuro';
+        localStorage.setItem('galacontrol-theme', theme);
+    }
+
+    function toggleTheme() {
+        const current = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+        aplicarTema(current === 'dark' ? 'light' : 'dark');
+    }
+
+    aplicarTema(localStorage.getItem('galacontrol-theme') || 'light');
+
+</script>
+
+</body>
+</html>
